@@ -15,8 +15,10 @@ if [ ! -d llama.cpp ]; then
 fi
 # DTK 23.10 advertises HIP 5.4. Test compilation without VMM or FlashAttention.
 if hipconfig -v | grep -q '^5[.]4'; then
+ sed -i 's/return __hmax(a, b);/return __float2half(fmaxf(__half2float(a), __half2float(b)));/' llama.cpp/ggml/src/ggml-cuda/common.cuh
  sed -i 's/message(FATAL_ERROR "At least ROCM\/HIP V5.5 is required")/message(WARNING "Experimental DTK HIP 5.4 build")/' llama.cpp/ggml/src/ggml-hip/CMakeLists.txt
 fi
 CXX=hipcc cmake -S llama.cpp -B build -DGGML_HIP=ON -DAMDGPU_TARGETS=gfx906 -DGGML_NATIVE=OFF -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release -DGGML_HIP_GRAPHS=OFF -DGGML_HIP_NO_VMM=ON -DGGML_CUDA_FA=OFF -DGGML_ALL_WARNINGS=OFF -DLLAMA_ALL_WARNINGS=OFF
 cmake --build build -j 5 --target llama-cli llama-server llama-bench
+
 
