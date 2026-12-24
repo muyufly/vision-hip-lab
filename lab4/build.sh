@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euxo pipefail
 cd "$(dirname "$0")"
-export ROCM_PATH=$(dirname "$(dirname "$(readlink -f "$(which hipcc)")")")
-export HIP_PATH=$ROCM_PATH
+export ROCM_PATH=$(dirname "$(dirname "$(which hipcc)")")
+export HIP_PATH=$ROCM_PATH/hip
 export CMAKE_PREFIX_PATH=$ROCM_PATH
 export GPU_TARGETS=gfx906
 export HCC_AMDGPU_TARGET=gfx906
